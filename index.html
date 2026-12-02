@@ -22,18 +22,17 @@
 <meta name="twitter:description" content="Buqeta të punuara me dorë çdo mëngjes në Bulevardin Bajram Curri, Tiranë. Dërgesa brenda ditës në gjithë qytetin, pagesë në dorëzim.">
 <meta name="twitter:image" content="https://luleamelia.com/assets/og-amelia.jpg">
 <script>document.documentElement.classList.add("js")</script>
-<!-- The hero is this page's Largest Contentful Paint element, and it is
-     buried in a <picture> the parser only reaches well after the stylesheet.
-     These two preloads start the right one of the two files — phone or
-     desktop, never both — at the same moment as the CSS. -->
-<link rel="preload" as="image" href="/assets/hero-amelia-mobile.webp"
-      media="(max-width:720px)" fetchpriority="high">
-<link rel="preload" as="image" href="/assets/hero-amelia.webp"
-      media="(min-width:721px)" fetchpriority="high">
-<link rel="stylesheet" href="/css/style.css?v=20261125a">
+<!-- The hero is this page's Largest Contentful Paint element. The video is
+     attached by js/main.js, so the still below it is what the visitor
+     actually sees first and what LCP measures — it is the video's own
+     opening frame, which means the swap to motion is invisible. One file
+     at every width: the crop is done in CSS, not by a second download. -->
+<link rel="preload" as="image" href="/assets/hero-amelia-video-poster.jpg"
+      fetchpriority="high">
+<link rel="stylesheet" href="/css/style.css?v=20261202a">
 <!-- The liquid-glass layer sits on top of the base system and is safe
      to remove: the storefront underneath keeps working without it. -->
-<link rel="stylesheet" href="/css/liquid-glass.css?v=20261125a">
+<link rel="stylesheet" href="/css/liquid-glass.css?v=20261202a">
 <!-- Structured data for the shop. Keep the address, phone and hours here in
      step with js/config.js — search engines read this copy, customers read
      the one the page renders. -->
@@ -222,22 +221,21 @@
 </nav>
 
 <!-- ─────────── HERO ─────────── -->
-<!-- One photograph, two crops. The wide file is composed with its empty
-     burgundy field on the left, which is where the headline sits; the
-     mobile file is that same frame cropped to the rose cluster, so a
-     portrait viewport is not left cropping two thirds off a 16:9 image.
-     No video: the still carries the composition, and the page loads about
-     a megabyte lighter on a phone. -->
+<!-- A looping 16:9 clip over a still of its own first frame. The still is
+     what paints first and what LCP measures; js/main.js attaches the video
+     on top and cross-fades it in once it can actually play, so a phone on a
+     slow connection, a visitor who asked for reduced motion, and a browser
+     that refuses to autoplay all keep a hero that looks finished rather
+     than broken. One source file at every width — the three viewports
+     differ only in how css/liquid-glass.css crops it. -->
 <section class="hero">
   <div class="hero-wipe"></div>
   <div class="hero-media">
-    <picture>
-      <source media="(max-width:720px)" srcset="/assets/hero-amelia-mobile.webp" type="image/webp">
-      <source media="(max-width:720px)" srcset="/assets/hero-amelia-mobile.jpg" type="image/jpeg">
-      <source srcset="/assets/hero-amelia.webp" type="image/webp">
-      <img src="/assets/hero-amelia.jpg" fetchpriority="high"
-           alt="A flower garden at sunset — pink and red tulips, cream and pink roses — above a hillside town, cypresses and distant mountains" width="1672" height="941" decoding="async">
-    </picture>
+    <img class="hero-still" src="/assets/hero-amelia-video-poster.jpg" fetchpriority="high"
+         alt="A bouquet of cream and blush roses, peonies and eucalyptus in a round ceramic vase on a sunlit workbench in the Amelia flower studio"
+         width="1280" height="720" decoding="async">
+    <video class="hero-video" data-src="/assets/hero-amelia.mp4" muted loop playsinline
+           preload="none" aria-hidden="true" tabindex="-1"></video>
   </div>
   <div class="hero-scrim"></div>
   <div class="hero-content">
@@ -716,12 +714,12 @@ E diel mbyllur</p>
   </div>
 </aside>
 
-<script src="/js/config.js?v=20261125a" defer></script>
-<script src="/js/products.js?v=20261125a" defer></script>
-<script src="/js/i18n.js?v=20261125a" defer></script>
-<script src="/js/cart.js?v=20261125a" defer></script>
-<script src="/js/main.js?v=20261125a" defer></script>
-<script src="/js/bouquet-builder.js?v=20261125a" defer></script>
-<script src="/js/liquid-glass.js?v=20261125a" defer></script>
+<script src="/js/config.js?v=20261202a" defer></script>
+<script src="/js/products.js?v=20261202a" defer></script>
+<script src="/js/i18n.js?v=20261202a" defer></script>
+<script src="/js/cart.js?v=20261202a" defer></script>
+<script src="/js/main.js?v=20261202a" defer></script>
+<script src="/js/bouquet-builder.js?v=20261202a" defer></script>
+<script src="/js/liquid-glass.js?v=20261202a" defer></script>
 </body>
 </html>

@@ -54,30 +54,50 @@ All photography is installed and optimized. Source PNGs totalled 5.0 MB; they
 were resized to their maximum rendered width and re-encoded, bringing the whole
 `assets/` folder to **712 KB**.
 
-### Hero photograph
+### Hero video
 
-The homepage hero is a single still, cropped from `_original-photos/hero/HeroImage.png`
-into two files:
+The homepage hero is a looping clip laid over a still of its own first frame.
 
-| File | Served to | Size |
+| File | Role | Size |
 |---|---|---|
-| `hero-amelia.jpg` / `.webp` | 721 px and wider — the full 16:9 frame of the sunset flower garden, the headline over the tulip beds at bottom left | 1672 × 941 · 234 KB / 160 KB |
-| `hero-amelia-mobile.jpg` / `.webp` | 720 px and below — the same frame cropped to its centre (mountains, town, roses), so a portrait viewport is not throwing away two thirds of a landscape photo | 719 × 941 · 90 KB / 64 KB |
+| `hero-amelia-video-poster.jpg` | What paints first, at every width. It is frame 0 of the clip, so the swap to motion is invisible. Preloaded, and the page's LCP element | 1280 × 720 · 91 KB |
+| `hero-amelia.mp4` | The clip itself — H.264 + AAC, 10 s, silent on the page (`muted`) | 1280 × 720 · 4.3 MB |
 
-`<picture>` picks between them on a `media` query, and WebP before JPEG. The
-earlier looping video and its `initHeroVideo()` loader are gone: the hero now
-downloads one image of about 80 KB instead of up to 1 MB of video, and the
-cinematic zoom, the pointer parallax and the entrance are handled by
-`css/liquid-glass.css` and `js/liquid-glass.js` (all three respect
+The `<video>` ships with **no `src`**; `initHeroVideo()` in `js/main.js`
+attaches one and cross-fades it in on the `playing` event. Three visitors
+never download the file at all: anyone who asked for `prefers-reduced-motion`,
+anyone whose browser reports Data Saver or a 2g connection, and anyone whose
+autoplay is refused — in each case the element is removed and the still is
+left in place, which already looks like a finished hero. Playback is also
+paused while the hero is scrolled out of view.
+
+One source file serves all three breakpoints; they differ only in how
+`css/liquid-glass.css` crops it with `object-position`:
+
+| Width | Crop | Why |
+|---|---|---|
+| 1025 px and wider | `50% 50%` | A 16:9 frame in a landscape window loses about a tenth of its width and none of its height, so centred is right. The headline is carried by the scrim, not by an empty quarter of the frame |
+| 721–1024 px, portrait | `44% 50%` | A portrait tablet keeps barely two fifths of the width. Anchored left of centre, which pushes the bouquet to the right of the box and leaves the quiet side of the frame under the headline |
+| 720 px and below | `50% 50%` | A phone keeps about a quarter of the width and crops horizontally only, so the vertical anchor has no work to do. Centred leaves the bouquet just right of middle, clear of the type |
+
+The scrim was also re-weighted for it: the clip is a bright, sun-filled studio
+where the still it replaced was wine-dark, so the burgundy column carries more
+weight and a light flat veil backs the whole frame. On a phone there is no
+empty column to put the headline on, so the vertical gradient does that work
+instead.
+
+The cinematic zoom, the pointer parallax and the entrance are handled by
+`css/liquid-glass.css` and `js/liquid-glass.js` (all respect
 `prefers-reduced-motion`, and the parallax is skipped on touch).
 
-To change the hero, replace those four files — or point the `<picture>` in
-`index.html` at any other photo in `assets/`.
+To change the hero, replace `hero-amelia.mp4` and re-export frame 0 over
+`hero-amelia-video-poster.jpg` — if the two stop matching, the cross-fade
+becomes a visible jump.
 
 | File | Used for | Rendered |
 |---|---|---|
-| `hero-amelia.jpg` | Hero, 721 px and wider | 1672 × 941 |
-| `hero-amelia-mobile.jpg` | Hero, 720 px and below | 719 × 941 |
+| `hero-amelia.mp4` | Hero, looping clip | 1280 × 720 |
+| `hero-amelia-video-poster.jpg` | Hero still under the clip (its frame 0) | 1280 × 720 |
 | `photo-hero-woman.jpg` | Visit panel | 1718 × 915 |
 | `photo-roses-closeup.jpg` | Story band | 1600 × 581 |
 | `photo-red-roses.jpg` | Bouquet of 20 Red Roses | 1127 × 1396 |
