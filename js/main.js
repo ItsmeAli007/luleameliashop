@@ -4,8 +4,7 @@
    Any photo that fails to load is replaced by a labelled placeholder panel,
    so the layout still reads as designed while artwork is pending. */
 const SLOT_LABELS = {
-  "hero-amelia.jpg":          { en: "Hero still",      sq: "Fotografia kryesore", it: "Fermo immagine",  hint: "1672 × 941 · 16:9" },
-  "hero-amelia-mobile.jpg":   { en: "Hero still",      sq: "Fotografia kryesore", it: "Fermo immagine",  hint: "719 × 941 · portrait" },
+  "hero-amelia-video-poster.jpg": { en: "Hero still", sq: "Fotografia kryesore", it: "Fermo immagine", hint: "1280 × 720 · 16:9" },
   "photo-hero-woman.jpg":     { en: "Hero photograph", sq: "Fotografia kryesore", it: "Foto principale", hint: "1718 × 915 · landscape" },
   "photo-red-roses.jpg":      { en: "Red roses",       sq: "Trëndafila të kuq",   it: "Rose rosse",      hint: "1127 × 1396 · 4:5" },
   "photo-roses-closeup.jpg":  { en: "Roses close-up",  sq: "Trëndafila nga afër", it: "Rose da vicino",    hint: "1600 × 581 · wide" },
@@ -280,11 +279,78 @@ function initReveal() {
   }), 1200);
 }
 
-/* The hero used to lazily attach a looping video over its poster. It is now
-   a single photograph (see the note in index.html), so that code and its
-   ~1 MB of conditional downloads are gone rather than left dormant. The
-   cinematic zoom and the pointer parallax live in css/liquid-glass.css and
-   js/liquid-glass.js. */
+/* ---------------- hero video ----------------
+   The hero is a looping clip laid over a still of its own first frame. The
+   still is the LCP element and is preloaded; the video carries no src in
+   the markup, so nothing here is downloaded until this function decides it
+   is worth downloading. Three visitors never get the file at all:
+
+     · anyone who asked for reduced motion — a 10s loop is exactly the kind
+       of ambient movement that setting is about;
+     · anyone whose browser reports Data Saver or a 2g/slow-2g connection,
+       where 4.5 MB is not a reasonable thing to spend on a background;
+     · anyone whose autoplay is refused — the play() promise rejects, and we
+       drop the element rather than leave a frozen first frame sitting over
+       a still that already shows the same thing.
+
+   The cross-fade is driven by .is-playing, added only once the video is
+   genuinely rendering, so there is no moment of black between the two. */
+function initHeroVideo() {
+  var video = document.querySelector(".hero-video");
+  if (!video || !video.dataset.src) return;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    video.remove();
+    return;
+  }
+
+  /* Not in every browser, and .saveData/.effectiveType are each optional. */
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn && (conn.saveData === true || /(^|\b)(slow-)?2g$/.test(conn.effectiveType || ""))) {
+    video.remove();
+    return;
+  }
+
+  var settled = false;
+  var give_up = function () {
+    if (settled) return;
+    settled = true;
+    video.remove();
+  };
+  var show = function () {
+    if (settled) return;
+    settled = true;
+    video.classList.add("is-playing");
+  };
+
+  video.addEventListener("playing", show, { once: true });
+  video.addEventListener("error", give_up, { once: true });
+
+  /* The markup carries preload="none" so that a visitor filtered out above
+     costs nothing; from here on we do want the bytes. */
+  video.preload = "auto";
+  video.src = video.dataset.src;
+  video.load();
+
+  var p = video.play();
+  /* Safari returns undefined from play() on older versions. */
+  if (p && typeof p.catch === "function") p.catch(give_up);
+
+  /* A clip that has neither started nor errored after ten seconds is not
+     going to rescue the hero; the still is already correct, so leave it. */
+  setTimeout(function () { if (!video.classList.contains("is-playing")) give_up(); }, 10000);
+
+  /* Off-screen playback is wasted decode and wasted battery. */
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!video.isConnected) return;
+        if (e.isIntersecting) { var r = video.play(); if (r && r.catch) r.catch(function () {}); }
+        else video.pause();
+      });
+    }, { threshold: 0 }).observe(video);
+  }
+}
 
 /* ---------------- hero entrance ---------------- */
 /* ---------------- first-visit intro ----------------
@@ -1160,6 +1226,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initShopDetails();
   initHeader();
   initHero();
+  initHeroVideo();
   initMarquee();
   initHomeGrid();
   initShopPage();

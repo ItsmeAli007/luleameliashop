@@ -419,8 +419,13 @@ body.menu-open .menu-toggle i:nth-child(3){transform:translateY(-3.5px) rotate(-
 /* ---------------- hero ---------------- */
 .hero{position:relative;height:100svh;min-height:640px;overflow:hidden;background:var(--color-ink)}
 .hero-media{position:absolute;inset:0}
-.hero-media img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 1.6s var(--ease-out)}
-.hero.loaded .hero-media img{transform:scale(1)}
+.hero-media img,.hero-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 1.6s var(--ease-out)}
+.hero.loaded .hero-media img,.hero.loaded .hero-media video{transform:scale(1)}
+/* The clip is laid over a still of its own first frame and is revealed
+   only once js/main.js sees it actually rendering, so the swap from
+   still to motion is a cross-fade with nothing behind it. */
+.hero-media video{opacity:0;transition:opacity .9s var(--ease-out),transform 1.6s var(--ease-out)}
+.hero-media video.is-playing{opacity:1}
 .hero-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,12,11,.55) 0%,rgba(15,12,11,.1) 38%,rgba(15,12,11,.2) 70%,rgba(15,12,11,.78) 100%)}
 .hero-wipe{position:absolute;inset:0;background:var(--color-accent);transform-origin:top;z-index:3;transform:scaleY(0)}
 .js .hero-wipe{transform:scaleY(1)}
