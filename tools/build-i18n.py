@@ -169,12 +169,48 @@ def picture_html(src, extra):
             % (webp, abs_src, extra))
 
 
-def variant_attr(p):
-    """The colour a card's add button puts in the cart — the first one, which
-    is the colour the photograph on the card shows."""
-    if not p.get("variants"):
-        return ""
-    return ' data-variant="%s"' % attr(p["variants"][0]["id"])
+def default_variant(p):
+    """Mirrors defaultVariant() in js/products.js: the option named by
+    defaultVariant, otherwise the first."""
+    vs = p.get("variants") or []
+    if not vs:
+        return None
+    return next((v for v in vs if v["id"] == p.get("defaultVariant")), vs[0])
+
+
+def price_range(p):
+    """Mirrors priceRange() in js/products.js."""
+    prices = [v["price"] for v in (p.get("variants") or []) if isinstance(v.get("price"), int)]
+    return (min(prices), max(prices)) if prices else (p["price"], p["price"])
+
+
+def has_price_choice(p):
+    lo, hi = price_range(p)
+    return lo != hi
+
+
+def variant_price(p, v):
+    return v["price"] if v and isinstance(v.get("price"), int) else p["price"]
+
+
+def card_price(p, words):
+    """Mirrors cardPriceHTML() in js/main.js."""
+    if has_price_choice(p):
+        return "%s %s" % (words.get("price.from", ""), format_lek(price_range(p)[0]))
+    return format_lek(p["price"])
+
+
+def card_add(p, words, href):
+    """Mirrors cardAddHTML() in js/main.js. A bouquet sold in sizes links to
+    its page instead of guessing a size."""
+    if has_price_choice(p):
+        return ('<a class="add-btn" href="%s" aria-label="%s">\n'
+                '          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>\n'
+                '        </a>' % (href, attr(words.get("pd.size", ""))))
+    v = default_variant(p)
+    return ('<button class="add-btn" data-add="%s"%s aria-label="Add to cart">\n'
+            '          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>\n'
+            '        </button>' % (attr(p["id"]), (' data-variant="%s"' % attr(v["id"])) if v else ""))
 
 
 def product_card(p, lang, words):
@@ -194,16 +230,13 @@ def product_card(p, lang, words):
       <p class="p-desc">%s</p>
       <div class="p-foot">
         <span class="p-price">%s</span>
-        <button class="add-btn" data-add="%s"%s aria-label="Add to cart">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
+        %s
       </div>
     </div>
   </article>''' % (href, tag,
                    picture_html(p["img"], 'alt="%s" loading="lazy"' % attr(p["name"][lang])),
                    esc(cat), href, esc(p["name"][lang]), esc(p["desc"][lang]),
-                   format_lek(p["price"]), attr(p["id"]),
-                   variant_attr(p))
+                   esc(card_price(p, words)), card_add(p, words, href))
 
 
 def variants_html(p, lang, words):
@@ -211,7 +244,14 @@ def variants_html(p, lang, words):
     colour gets no strip, and its placeholder stays hidden."""
     if len(p.get("variants") or []) < 2:
         return ""
-    label = words.get("pd.colour", "")
+    label = words.get("pd.size" if p.get("pick") == "size" else "pd.colour", "")
+    on = default_variant(p)["id"]
+    text_pick = (
+        "\n        <button type=\"button\" class=\"pd-swatch pd-swatch--text%s\"\n"
+        "                data-variant-pick=\"%s\" aria-pressed=\"%s\"\n"
+        "                title=\"%s\" aria-label=\"%s\">\n"
+        "          <span>%s</span>\n"
+        "        </button>")
     pick = (
         "\n        <button type=\"button\" class=\"pd-swatch%s\"\n"
         "                data-variant-pick=\"%s\" aria-pressed=\"%s\"\n"
@@ -219,12 +259,18 @@ def variants_html(p, lang, words):
         "          %s\n"
         "          <span>%s</span>\n"
         "        </button>")
-    picks = "".join(
-        pick % (" is-on" if i == 0 else "", attr(v["id"]), "true" if i == 0 else "false",
-                attr(v["name"][lang]),
-                picture_html(v["img"], 'alt="%s" loading="lazy"' % attr(v["name"][lang])),
-                esc(v["name"][lang]))
-        for i, v in enumerate(p["variants"]))
+    def one(v):
+        is_on = v["id"] == on
+        if not v.get("img"):
+            full = (v.get("full") or v["name"])[lang]
+            return text_pick % (" is-on" if is_on else "", attr(v["id"]),
+                                "true" if is_on else "false", attr(full), attr(full),
+                                esc(v["name"][lang]))
+        return pick % (" is-on" if is_on else "", attr(v["id"]), "true" if is_on else "false",
+                       attr(v["name"][lang]),
+                       picture_html(v["img"], 'alt="%s" loading="lazy"' % attr(v["name"][lang])),
+                       esc(v["name"][lang]))
+    picks = "".join(one(v) for v in p["variants"])
     return ('\n      <span class="pd-swatch-label">%s</span>\n'
             '      <div class="pd-swatches" role="group" aria-label="%s">%s\n'
             '      </div>\n    ' % (esc(label), attr(label), picks))
@@ -267,7 +313,7 @@ def chips_html(cats, lang):
 
 # --------------------------------------------------------------- product page
 PD_TEXT = re.compile(
-    r'(<(?P<tag>[a-zA-Z0-9]+)(?P<attrs>[^>]*\sdata-pd-(?P<key>name|price|desc|note|cat)(?=[\s>])[^>]*)>)'
+    r'(<(?P<tag>[a-zA-Z0-9]+)(?P<attrs>[^>]*\sdata-pd-(?P<key>name|price|desc|note|caption|cat)(?=[\s>])[^>]*)>)'
     r'(?P<body>[^<]*)'
     r'(?P<close></(?P=tag)>)'
 )
@@ -283,9 +329,10 @@ def fill_product(html, p, lang, words):
     """
     values = {
         "name": p["name"][lang],
-        "price": format_lek(p["price"]),
+        "price": format_lek(variant_price(p, default_variant(p))),
         "desc": p["desc"][lang],
         "note": (p.get("note") or {}).get(lang, ""),
+        "caption": (p.get("caption") or {}).get(lang, ""),
         "cat": words.get("footer.shop." + p["cat"], p["cat"]),
     }
     html = PD_TEXT.sub(lambda m: m.group(1) + esc(values[m.group("key")]) + m.group("close"), html)
@@ -296,8 +343,12 @@ def fill_product(html, p, lang, words):
     # The note paragraph ships hidden; only a bouquet that has one shows it.
     html = re.sub(r'(<p[^>]*\sdata-pd-note)\s+hidden([^>]*>)',
                   r'\1\2' if values["note"] else r'\1 hidden\2', html, count=1)
+    # Likewise the caption under the photograph.
+    html = re.sub(r'(<p[^>]*\sdata-pd-caption)(?:\s+hidden)?([^>]*>)',
+                  r'\1\2' if values["caption"] else r'\1 hidden\2', html, count=1)
 
-    img = asset(p["variants"][0]["img"] if p.get("variants") else p["img"])
+    dv = default_variant(p)
+    img = asset(dv["img"] if dv and dv.get("img") else p["img"])
     webp = re.sub(r'\.(jpe?g|png)$', '.webp', img, flags=re.I)
     html = re.sub(r'(<source[^>]*\sdata-pd-source[^>]*\ssrcset=")[^"]*(")',
                   lambda m: m.group(1) + webp + m.group(2), html, count=1)
@@ -309,7 +360,45 @@ def fill_product(html, p, lang, words):
     return html
 
 
+def product_offer(p, lang, price, name=None):
+    """Mirrors productOffer() in js/main.js."""
+    offer = {"@type": "Offer"}
+    if name:
+        offer["name"] = name
+    offer.update({
+        "url": product_url(p, lang),
+        "priceCurrency": "ALL",
+        "price": price,
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition",
+        "seller": {"@id": "https://luleamelia.com/#shop"},
+        "areaServed": {"@type": "City", "name": "Tirana"},
+        "shippingDetails": {
+            "@type": "OfferShippingDetails",
+            "shippingRate": {"@type": "MonetaryAmount", "value": delivery_fee(), "currency": "ALL"},
+            "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "AL",
+                "addressRegion": "Tirana",
+            },
+            "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"},
+                "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY"},
+            },
+        },
+    })
+    return offer
+
+
 def product_schema(p, lang, words):
+    """Mirrors productSchema() in js/main.js — one Offer per size for a
+    bouquet sold in sizes at different prices."""
+    if has_price_choice(p):
+        offers = [product_offer(p, lang, v["price"], "%s (%s)" % (p["name"][lang], v["name"][lang]))
+                  for v in p["variants"]]
+    else:
+        offers = product_offer(p, lang, p["price"])
     return {
         "@context": "https://schema.org",
         "@type": "Product",
@@ -321,30 +410,7 @@ def product_schema(p, lang, words):
         "url": product_url(p, lang),
         "category": words.get("footer.shop." + p["cat"], p["cat"]),
         "brand": {"@type": "Brand", "name": "Amelia Flowers"},
-        "offers": {
-            "@type": "Offer",
-            "url": product_url(p, lang),
-            "priceCurrency": "ALL",
-            "price": p["price"],
-            "availability": "https://schema.org/InStock",
-            "itemCondition": "https://schema.org/NewCondition",
-            "seller": {"@id": "https://luleamelia.com/#shop"},
-            "areaServed": {"@type": "City", "name": "Tirana"},
-            "shippingDetails": {
-                "@type": "OfferShippingDetails",
-                "shippingRate": {"@type": "MonetaryAmount", "value": delivery_fee(), "currency": "ALL"},
-                "shippingDestination": {
-                    "@type": "DefinedRegion",
-                    "addressCountry": "AL",
-                    "addressRegion": "Tirana",
-                },
-                "deliveryTime": {
-                    "@type": "ShippingDeliveryTime",
-                    "handlingTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY"},
-                    "transitTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY"},
-                },
-            },
-        },
+        "offers": offers,
     }
 
 

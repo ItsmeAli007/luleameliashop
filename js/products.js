@@ -98,12 +98,24 @@ const PRODUCTS = [
     slug: { en: "birthday-bouquet", sq: "buqete-ditelindjeje", it: "bouquet-di-compleanno" },
     img: "assets/photo-birthday.jpg",
     cat: "seasonal",
-    price: 3400,
+    price: 3500,
     name: { en: "Birthday Colour Burst", sq: "Buqetë Ditëlindjeje", it: "Bouquet di Compleanno" },
     desc: {
       en: "A bright, playful mix built to make someone's day — with a card, on us.",
       sq: "Një kombinim i gjallë lulesh për ditëlindjen e dikujt — me kartolinë falas.",
       it: "Un mix vivace e allegro per rendere speciale la giornata di qualcuno — biglietto incluso."
+    },
+    pick: "size",
+    defaultVariant: "m",
+    variants: [
+      { id: "s", price: 3500, name: { en: "S", sq: "S", it: "S" }, full: { en: "Small", sq: "E vogël", it: "Piccolo" } },
+      { id: "m", price: 6000, name: { en: "M", sq: "M", it: "M" }, full: { en: "Medium", sq: "Mesatare", it: "Medio" } },
+      { id: "l", price: 8500, name: { en: "L", sq: "L", it: "L" }, full: { en: "Large", sq: "E madhe", it: "Grande" } }
+    ],
+    caption: {
+      en: "The photo is for illustration only. The flowers change with the season and with what we have available.",
+      sq: "Fotoja është vetëm ilustruese. Lulet ndryshojnë sipas stinës dhe asaj që kemi në dispozicion.",
+      it: "La foto è solo illustrativa. I fiori cambiano in base alla stagione e a ciò che abbiamo a disposizione."
     },
     tag: null
   }
@@ -204,7 +216,24 @@ function mixLabel(mix, lang) {
    one the customer built, which costs what its stems cost. */
 function linePrice(p, item) {
   if (p && p.id === CUSTOM_BOUQUET.id) return mixPrice(mixFromKey(item && item.variant));
+  const v = getVariant(p, item && item.variant);
+  if (v && typeof v.price === "number") return v.price;
   return p ? p.price : 0;
+}
+
+/* Lowest and highest price across a product's options — the same number
+   twice for anything sold at one price. */
+function priceRange(p) {
+  const prices = (p.variants || []).map(v => v.price).filter(n => typeof n === "number");
+  if (!prices.length) return { min: p.price, max: p.price };
+  return { min: Math.min(...prices), max: Math.max(...prices) };
+}
+
+/* Sold in options that cost different amounts (the sizes), so a card can
+   only quote a "from" price and the customer chooses on the page. */
+function hasPriceChoice(p) {
+  const r = priceRange(p);
+  return r.min !== r.max;
 }
 
 /* Some products are sold in more than one colour and keep them in
@@ -215,7 +244,15 @@ function linePrice(p, item) {
    the first, which is the one the photograph on the card shows. */
 function getVariant(p, variantId) {
   if (!p || !p.variants || !p.variants.length) return null;
-  return p.variants.find(v => v.id === variantId) || p.variants[0];
+  return p.variants.find(v => v.id === variantId) || defaultVariant(p);
+}
+
+/* The option a page opens on, and the one an unknown or missing choice
+   falls back to: `defaultVariant` where the product names one (the
+   birthday bouquet opens on M), otherwise the first. */
+function defaultVariant(p) {
+  if (!p || !p.variants || !p.variants.length) return null;
+  return p.variants.find(v => v.id === p.defaultVariant) || p.variants[0];
 }
 
 function lineName(p, item, lang) {
@@ -229,7 +266,7 @@ function lineName(p, item, lang) {
 
 function lineImg(p, item) {
   const v = getVariant(p, item && item.variant);
-  return v ? v.img : p.img;
+  return v && v.img ? v.img : p.img;
 }
 
 /* Two lines are the same line only if they are the same colour of the same
