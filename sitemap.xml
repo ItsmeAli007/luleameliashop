@@ -105,6 +105,33 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://luleamelia.com/lule/trendafila-blu/</loc>
+    <xhtml:link rel="alternate" hreflang="sq-AL" href="https://luleamelia.com/lule/trendafila-blu/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://luleamelia.com/en/flowers/blue-roses/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://luleamelia.com/it/fiori/rose-blu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://luleamelia.com/lule/trendafila-blu/"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://luleamelia.com/en/flowers/blue-roses/</loc>
+    <xhtml:link rel="alternate" hreflang="sq-AL" href="https://luleamelia.com/lule/trendafila-blu/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://luleamelia.com/en/flowers/blue-roses/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://luleamelia.com/it/fiori/rose-blu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://luleamelia.com/lule/trendafila-blu/"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://luleamelia.com/it/fiori/rose-blu/</loc>
+    <xhtml:link rel="alternate" hreflang="sq-AL" href="https://luleamelia.com/lule/trendafila-blu/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://luleamelia.com/en/flowers/blue-roses/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://luleamelia.com/it/fiori/rose-blu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://luleamelia.com/lule/trendafila-blu/"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://luleamelia.com/lule/trendafila-te-perjetshem-ne-kupole/</loc>
     <xhtml:link rel="alternate" hreflang="sq-AL" href="https://luleamelia.com/lule/trendafila-te-perjetshem-ne-kupole/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://luleamelia.com/en/flowers/eternal-roses-dome/"/>

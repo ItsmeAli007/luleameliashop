@@ -15,6 +15,27 @@ const PRODUCTS = [
     tag: { en: "Bestseller", sq: "Më i shituri", it: "Più venduto" }
   },
   {
+    id: "blue-roses",
+    slug: { en: "blue-roses", sq: "trendafila-blu", it: "rose-blu" },
+    img: "assets/photo-blue-roses.jpg",
+    cat: "roses",
+    price: 3500,
+    name: { en: "Blue Rose Bouquet", sq: "Buqetë me Trëndafila Blu", it: "Bouquet di Rose Blu" },
+    desc: {
+      en: "Deep blue roses, hand-tied with eucalyptus in cream wrapping and finished with a satin bow.",
+      sq: "Trëndafila blu të thellë, lidhur me dorë me eukalipt në letër krem dhe me fjongo saten.",
+      it: "Rose blu intenso, legate a mano con eucalipto in carta color crema e rifinite con un fiocco di raso."
+    },
+    pick: "size",
+    defaultVariant: "m",
+    variants: [
+      { id: "s", price: 3500, name: { en: "S", sq: "S", it: "S" }, full: { en: "Small", sq: "E vogël", it: "Piccolo" } },
+      { id: "m", price: 8800, name: { en: "M", sq: "M", it: "M" }, full: { en: "Medium", sq: "Mesatare", it: "Medio" } },
+      { id: "l", price: 14000, name: { en: "L", sq: "L", it: "L" }, full: { en: "Large", sq: "E madhe", it: "Grande" } }
+    ],
+    tag: null
+  },
+  {
     id: "eternal-dome",
     slug: { en: "eternal-roses-dome", sq: "trendafila-te-perjetshem-ne-kupole", it: "rose-eterne-in-cupola" },
     img: "assets/photo-dome-black.jpg",

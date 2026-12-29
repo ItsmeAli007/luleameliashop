@@ -101,6 +101,7 @@ becomes a visible jump.
 | `photo-hero-woman.jpg` | Visit panel | 1718 × 915 |
 | `photo-roses-closeup.jpg` | Story band | 1600 × 581 |
 | `photo-red-roses.jpg` | Bouquet of 20 Red Roses | 1127 × 1396 |
+| `photo-blue-roses.jpg` | Blue Rose Bouquet | 1126 × 1397 |
 | `photo-rose-box.jpg` | Rose Arrangement | 1127 × 1396 |
 | `photo-seasonal-bouquet.jpg` | Seasonal Garden Bouquet | 1127 × 1396 |
 | `photo-wedding-bouquet.jpg` | Bridal Wedding Bouquet | 1127 × 1396 |
