@@ -8,7 +8,7 @@
    leaves a site that is static but complete.
 
    Two gates guard the whole file:
-     · prefers-reduced-motion: reduce  → no parallax, no tilt, no progress bar
+     · prefers-reduced-motion: reduce  → no parallax, no tilt
      · a coarse pointer (touch)        → no parallax, no tilt
    ========================================================================== */
 (function () {
@@ -19,34 +19,6 @@
 
   function motionOK() { return !reduced.matches; }
   function pointerOK() { return finePointer.matches && motionOK(); }
-
-  /* ---------------- scroll progress ----------------
-     A 3px rule across the top. Written as a scaleX on a custom property, so
-     the browser only ever composites — no width animation, no layout. */
-  function initProgress() {
-    if (!motionOK()) return;
-    var bar = document.createElement("div");
-    bar.className = "lg-progress";
-    bar.setAttribute("aria-hidden", "true");
-    document.body.appendChild(bar);
-
-    var ticking = false;
-    function update() {
-      var doc = document.documentElement;
-      var max = doc.scrollHeight - window.innerHeight;
-      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      bar.style.setProperty("--lg-progress", ratio.toFixed(4));
-      ticking = false;
-    }
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    update();
-  }
 
   /* ---------------- hero parallax ----------------
      The photograph drifts by at most ~14px against the pointer. The values
@@ -142,7 +114,6 @@
   }
 
   function boot() {
-    initProgress();
     initHeroParallax();
     initCardTilt();
     watchReducedMotion();
