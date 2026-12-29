@@ -201,7 +201,7 @@ const I18N = {
   },
 
   sq: {
-    "nav.shop": "Dyqani",
+    "nav.shop": "Buqeta",
     "nav.story": "Historia Jonë",
     "nav.reviews": "Vlerësime",
     "nav.contact": "Kontakt",
@@ -293,7 +293,7 @@ const I18N = {
 
     "footer.about.title": "Amelia Flowers",
     "footer.about.text": "Floristi i lagjes në zemër të Tiranës, që rregullon lule të freskëta me dorë.",
-    "footer.shop.title": "Dyqani",
+    "footer.shop.title": "Buqeta",
     "footer.shop.roses": "Trëndafila",
     "footer.shop.seasonal": "Sezonale",
     "footer.shop.weddings": "Dasma",
@@ -309,7 +309,7 @@ const I18N = {
     "footer.credit": "Bërë nga Alti Media",
     "seo.home.title": "Lule Amelia — Dyqan lulesh në Tiranë · Dërgesa brenda ditës",
     "seo.home.desc": "Buqeta të punuara me dorë çdo mëngjes në Bulevardin Bajram Curri, Tiranë. Dërgesa brenda ditës në gjithë qytetin, pagesë në dorëzim.",
-    "seo.shop.title": "Buqeta dhe trëndafila në Tiranë — Dyqani | Lule Amelia",
+    "seo.shop.title": "Buqeta dhe trëndafila në Tiranë | Lule Amelia",
     "seo.shop.desc": "Trëndafila të kuq, buqeta sezonale, lule dasme dhe orkide, të rregulluara me dorë në Tiranë. Dërgesa brenda ditës, pagesë në dorëzim.",
     "seo.product.title": "Buqetë lulesh — Lule Amelia, Tiranë",
     "seo.product.desc": "Buqetë e punuar me dorë nga Lule Amelia, Bulevardi Bajram Curri, Tiranë. Dërgesa brenda ditës në gjithë qytetin.",
@@ -325,7 +325,7 @@ const I18N = {
     "shop.view.grid": "Rrjetë",
     "shop.view.list": "Listë",
 
-    "pd.back": "Kthehu te dyqani",
+    "pd.back": "Kthehu te buqetat",
     "pd.add": "Shto në shportë",
     "pd.colour": "Zgjidhni ngjyrën",
     "pd.size": "Zgjidhni madhësinë",
