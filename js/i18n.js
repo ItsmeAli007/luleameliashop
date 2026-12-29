@@ -125,6 +125,8 @@ const I18N = {
     "shop.hero.title": "Shop bouquets",
     "shop.hero.sub": "Hand-arranged, cut fresh every morning. Same-day delivery in Tirana for 300 L, pay cash on delivery.",
     "shop.empty": "No bouquets in this category yet — check back soon.",
+    "shop.view.grid": "Grid",
+    "shop.view.list": "List",
 
     "pd.back": "Back to shop",
     "pd.add": "Add to cart",
@@ -320,6 +322,8 @@ const I18N = {
     "shop.hero.title": "Shiko buqetat",
     "shop.hero.sub": "Rregulluar me dorë, prera të freskëta çdo mëngjes. Dërgesë brenda ditës në Tiranë për 300 L, pagesë në dorëzim.",
     "shop.empty": "Ende nuk ka buqeta në këtë kategori — kthehuni së shpejti.",
+    "shop.view.grid": "Rrjetë",
+    "shop.view.list": "Listë",
 
     "pd.back": "Kthehu te dyqani",
     "pd.add": "Shto në shportë",
@@ -515,6 +519,8 @@ const I18N = {
     "shop.hero.title": "I nostri bouquet",
     "shop.hero.sub": "Composti a mano, tagliati freschi ogni mattina. Consegna in giornata a Tirana a 300 L, pagamento alla consegna.",
     "shop.empty": "Ancora nessun bouquet in questa categoria — torna presto.",
+    "shop.view.grid": "Griglia",
+    "shop.view.list": "Elenco",
 
     "pd.back": "Torna al negozio",
     "pd.add": "Aggiungi al carrello",
