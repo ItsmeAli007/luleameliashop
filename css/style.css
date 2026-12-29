@@ -547,6 +547,39 @@ section{position:relative}
 }
 .add-btn:hover{background:var(--color-accent)}
 .add-btn.bump{animation:bump .4s var(--ease-out)}
+
+/* ---------------- shop: grid or list view ----------------
+   The choice is a class on <html> (view-list), set before first paint by
+   the inline script in shop.html's head. Grid is the default. */
+.shop-tools{display:flex;align-items:flex-start;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.view-toggle{display:inline-flex;flex:none;gap:2px;padding:3px;border:2px solid var(--color-divider-strong)}
+.view-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 14px;color:var(--n-700);cursor:pointer;
+  font:700 12px var(--font-body);letter-spacing:.03em;text-transform:uppercase;
+  transition:background-color .25s var(--ease-out),color .25s var(--ease-out);
+}
+.view-btn svg{width:16px;height:16px;flex:none}
+.view-btn:hover{color:var(--color-accent-700)}
+html:not(.view-list) .view-btn[data-view="grid"],
+.view-list .view-btn[data-view="list"]{background:var(--color-ink);color:#fff}
+
+/* The list: one bouquet per row, photograph on the left. */
+.view-list #shopGrid{grid-template-columns:1fr}
+.view-list #shopGrid .p-card{flex-direction:row;align-items:stretch}
+.view-list #shopGrid .p-media{flex:0 0 clamp(120px,18%,180px);align-self:flex-start}
+.view-list #shopGrid .p-body{padding:22px 26px;justify-content:center}
+.view-list #shopGrid .p-desc{flex:none;max-width:62ch;font-size:14px}
+.view-list #shopGrid .p-foot{margin-top:14px}
+@media (max-width:560px){
+  .view-btn{padding:8px 11px}
+  .view-list #shopGrid .p-media{flex-basis:112px}
+  .view-list #shopGrid .p-body{padding:10px 4px 8px 14px;gap:4px}
+  .view-list #shopGrid .p-name{font-size:17px}
+  .view-list #shopGrid .p-desc{
+    font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .view-list #shopGrid .p-foot{margin-top:6px}
+}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(.82)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
 .add-btn svg{width:17px;height:17px}
 
