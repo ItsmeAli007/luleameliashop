@@ -40,10 +40,17 @@ const PRODUCTS = [
     price: 4500,
     name: { en: "Roses in a Keepsake Box", sq: "Trëndafila në Kuti Kujtimi", it: "Rose in Scatola Regalo" },
     desc: {
-      en: "Fifteen roses set one by one into our signature keepsake box — a gift that arrives ready to display.",
-      sq: "Pesëmbëdhjetë trëndafila të renditur një nga një me dorë në kutinë tonë të firmosur — një dhuratë gati për t'u ekspozuar.",
-      it: "Quindici rose disposte a una a una nella nostra scatola esclusiva — un regalo pronto da esporre."
+      en: "Roses set one by one into our signature keepsake box — a gift that arrives ready to display.",
+      sq: "Trëndafila të renditur një nga një me dorë në kutinë tonë të firmosur — një dhuratë gati për t'u ekspozuar.",
+      it: "Rose disposte a una a una nella nostra scatola esclusiva — un regalo pronto da esporre."
     },
+    pick: "size",
+    defaultVariant: "m",
+    variants: [
+      { id: "s", price: 4500, name: { en: "S", sq: "S", it: "S" }, full: { en: "Small", sq: "E vogël", it: "Piccola" } },
+      { id: "m", price: 7000, name: { en: "M", sq: "M", it: "M" }, full: { en: "Medium", sq: "Mesatare", it: "Media" } },
+      { id: "l", price: 14000, name: { en: "L", sq: "L", it: "L" }, full: { en: "Large", sq: "E madhe", it: "Grande" } }
+    ],
     tag: { en: "Gift", sq: "Dhuratë", it: "Regalo" }
   },
   {
@@ -51,7 +58,7 @@ const PRODUCTS = [
     slug: { en: "seasonal-garden-bouquet", sq: "buqete-sezonale", it: "bouquet-di-stagione" },
     img: "assets/photo-seasonal-bouquet.jpg",
     cat: "seasonal",
-    price: 3800,
+    price: 4500,
     name: { en: "Seasonal Garden Bouquet", sq: "Buqetë Sezonale Kopshti", it: "Bouquet di Stagione" },
     desc: {
       en: "Whatever is freshest at the morning market — a different mix every week.",
