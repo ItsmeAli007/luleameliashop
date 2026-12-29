@@ -619,6 +619,15 @@ const LangStore = {
    same in all three, so the query string and hash come along: switching
    language on a bouquet keeps you on that bouquet. */
 function langHref(lang) {
+  /* Bouquet pages have a different slug in each language
+     (/en/flowers/red-roses/ is /lule/trendafila-te-kuq/), so swapping the
+     prefix is not enough. The build writes this page's address in every
+     language into the head as hreflang alternates — use those when there. */
+  const alt = document.querySelector(
+    'link[rel="alternate"][hreflang="' + lang + '"], link[rel="alternate"][hreflang^="' + lang + '-"]');
+  if (alt) {
+    try { return new URL(alt.href).pathname + location.search + location.hash; } catch (e) {}
+  }
   const path = location.pathname.replace(/^\/(en|it)(?=\/|$)/, "") || "/";
   const prefix = lang === "sq" ? "" : "/" + lang;
   return prefix + path + location.search + location.hash;

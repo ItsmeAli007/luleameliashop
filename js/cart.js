@@ -93,7 +93,7 @@ function renderCartDrawer() {
   if (items.length === 0) {
     wrap.innerHTML = `<div class="cart-empty">
       <p>${t("cart.empty", lang)}</p>
-      <a class="btn btn-outline" href="shop.html" style="margin-top:16px"><span>${t("cart.empty.cta", lang)}</span></a>
+      <a class="btn btn-outline" href="${lang === "sq" ? "" : "/" + lang}/shop.html" style="margin-top:16px"><span>${t("cart.empty.cta", lang)}</span></a>
     </div>`;
     if (foot) foot.style.display = "none";
     return;
