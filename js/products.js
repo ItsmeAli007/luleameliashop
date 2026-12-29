@@ -5,7 +5,7 @@ const PRODUCTS = [
     slug: { en: "red-roses", sq: "trendafila-te-kuq", it: "rose-rosse" },
     img: "assets/photo-red-roses.jpg",
     cat: "roses",
-    price: 5000,
+    price: 6000,
     name: { en: "Bouquet of 20 Red Roses", sq: "Buqetë me 20 Trëndafila të Kuq", it: "Bouquet di 20 Rose Rosse" },
     desc: {
       en: "Twenty long-stem roses, hand-tied with eucalyptus and kraft wrap.",
