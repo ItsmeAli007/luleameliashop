@@ -127,6 +127,7 @@ const I18N = {
     "shop.empty": "No bouquets in this category yet — check back soon.",
     "shop.view.grid": "Grid",
     "shop.view.list": "List",
+    "fx.note": "you pay in lek",
 
     "pd.back": "Back to shop",
     "pd.add": "Add to cart",
@@ -324,6 +325,7 @@ const I18N = {
     "shop.empty": "Ende nuk ka buqeta në këtë kategori — kthehuni së shpejti.",
     "shop.view.grid": "Rrjetë",
     "shop.view.list": "Listë",
+    "fx.note": "pagesa bëhet në lekë",
 
     "pd.back": "Kthehu te buqetat",
     "pd.add": "Shto në shportë",
@@ -521,6 +523,7 @@ const I18N = {
     "shop.empty": "Ancora nessun bouquet in questa categoria — torna presto.",
     "shop.view.grid": "Griglia",
     "shop.view.list": "Elenco",
+    "fx.note": "si paga in lek",
 
     "pd.back": "Torna al negozio",
     "pd.add": "Aggiungi al carrello",

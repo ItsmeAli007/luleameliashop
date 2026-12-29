@@ -110,6 +110,24 @@ const SHOP = {
      who opens developer tools. */
   orderEndpointKey: "4a40bad2-a01c-470c-9062-055e78f6b531",
 
+  /* ── Prices in other currencies ──────────────────────────────────
+     Shown under the lek price on bouquet pages, in the cart and at
+     checkout as "≈ €67 · £56 · $72" — a guide for visitors from abroad.
+     The order is always paid in lek; nothing is charged in these.
+
+     Each number is how many LEK one unit of that currency buys — the
+     way the Bank of Albania publishes them, so updating means copying
+     three numbers from:
+         https://www.bankofalbania.org/Markets/Official_exchange_rate
+     and changing the date. Remove a line to stop showing that currency;
+     set rates to {} to switch the whole line off. */
+  rates: {
+    EUR: 89.52,
+    GBP: 106.97,
+    USD: 83.79
+  },
+  ratesDate: "2026-12-24",
+
   /* ── Abuse limits ────────────────────────────────────────────────
      These stop honest mistakes and casual repeat-clicking. They are
      enforced in the visitor's own browser, so anyone determined can

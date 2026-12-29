@@ -141,6 +141,35 @@ function formatLek(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " L";
 }
 
+/* "≈ €67 · £56 · $72" for a lek amount, from the fixed rates in
+   js/config.js (lek per unit). Whole units: it is a guide, not a charge.
+   Empty when no rates are set, so callers can hide the line. */
+const FX_SYMBOL = { EUR: "€", GBP: "£", USD: "$" };
+function formatForeign(lek) {
+  const rates = (typeof SHOP !== "undefined" && SHOP.rates) || {};
+  const parts = Object.keys(rates)
+    .filter(code => rates[code] > 0)
+    .map(code => (FX_SYMBOL[code] || code + " ") + Math.round(lek / rates[code]).toLocaleString("en"));
+  return parts.length ? "≈ " + parts.join(" · ") : "";
+}
+
+/* Writes that line into an element placed right after `anchor`, creating
+   it on first use. The cart drawer and checkout markup live in every page
+   template, so adding the element here keeps them untouched. */
+function showForeign(anchor, lek, cls) {
+  if (!anchor) return;
+  let el = anchor.nextElementSibling;
+  if (!el || !el.classList.contains("fx-line")) {
+    el = document.createElement("div");
+    el.className = "fx-line" + (cls ? " " + cls : "");
+    anchor.insertAdjacentElement("afterend", el);
+  }
+  const text = formatForeign(lek);
+  el.textContent = text;
+  el.hidden = !text;
+  return el;
+}
+
 const PRODUCT_DIR = { sq: "lule", en: "flowers", it: "fiori" };
 
 function getProduct(id) {

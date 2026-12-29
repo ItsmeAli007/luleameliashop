@@ -698,6 +698,11 @@ html:not(.view-list) .view-btn[data-view="grid"],
 .cart-empty{padding:60px 0;text-align:center;color:var(--n-600)}
 .cart-foot{padding:22px var(--gutter) 28px;border-top:2px solid var(--color-divider-strong)}
 .cart-subtotal{display:flex;justify-content:space-between;font-weight:700;font-size:18px;margin-bottom:16px;font-family:var(--font-head)}
+/* "≈ €67 · £56 · $72" under a lek price — a guide; the order is paid in lek. */
+.fx-line{font:500 12.5px/1.4 var(--font-body);color:var(--n-600);letter-spacing:.01em}
+.fx-pd{margin:-16px 0 20px;font-size:13.5px}
+.fx-cart{margin:-10px 0 16px;text-align:right}
+.fx-summary{margin-top:6px;text-align:right}
 
 /* ---------------- forms (checkout) ---------------- */
 .field{margin-bottom:18px}

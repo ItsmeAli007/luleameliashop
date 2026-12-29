@@ -755,6 +755,7 @@ function initProductDetail() {
     });
     root.querySelector("[data-pd-name]").textContent = p.name[lang];
     root.querySelector("[data-pd-price]").textContent = formatLek(linePrice(p, { variant }));
+    showForeign(root.querySelector("[data-pd-price]"), linePrice(p, { variant }), "fx-pd");
     root.querySelector("[data-pd-desc]").textContent = p.desc[lang];
     /* Only a few products carry a note, so the paragraph stays hidden rather
        than sitting empty under the description. */
@@ -1093,6 +1094,9 @@ function renderCheckoutSummary() {
   const del = document.getElementById("sumDelivery");
   if (del) del.textContent = fee ? formatLek(fee) : t("checkout.summary.delivery.free", lang);
   document.getElementById("sumTotal").textContent = formatLek(orderTotal());
+  /* What the total comes to abroad — and that it is still paid in lek. */
+  const fx = showForeign(document.getElementById("sumTotal").closest(".summary-row"), orderTotal(), "fx-summary");
+  if (fx && !fx.hidden) fx.textContent += " — " + t("fx.note", lang);
 }
 
 /* The phone number is the one field an order cannot do without: confirming

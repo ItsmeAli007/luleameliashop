@@ -103,6 +103,7 @@ function renderCartDrawer() {
   if (typeof initImageFallbacks === "function") initImageFallbacks(wrap);
   const sub = document.getElementById("cartSubtotal");
   if (sub) sub.textContent = formatLek(Cart.subtotal());
+  if (sub) showForeign(sub.closest(".cart-subtotal"), Cart.subtotal(), "fx-cart");
 
   wrap.querySelectorAll("[data-step]").forEach(btn => {
     btn.addEventListener("click", () => {
