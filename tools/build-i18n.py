@@ -503,7 +503,34 @@ def absolutize(html, lang):
             parts.append(candidate)
         return 'srcset=%s%s%s' % (m.group(1), ", ".join(parts), m.group(1))
 
-    return re.sub(r'\bsrcset=(["\'])([^"\']+)\1', fix_srcset, html)
+    html = re.sub(r'\bsrcset=(["\'])([^"\']+)\1', fix_srcset, html)
+
+    # Root-absolute page links — the logo's "/", the navbar's "/shop.html",
+    # the footer's "/shop.html?cat=roses" — were skipped above, so on
+    # /en/ and /it/ they pointed back at the Albanian pages and every click
+    # on the logo or "Shop" switched the visitor's language. They get this
+    # language's prefix too. The language switcher's own links (data-lang)
+    # are left alone: changing language is their whole job.
+    if prefix:
+        root_page = re.compile(r'^/(index\.html|shop\.html|checkout\.html|product\.html)?([?#].*)?$')
+
+        def fix_root(m):
+            tag = m.group(0)
+            if "data-lang=" in tag:
+                return tag
+
+            def sub(h):
+                url = h.group(2)
+                r = root_page.match(url)
+                if not r:
+                    return h.group(0)
+                page = r.group(1) or ""
+                target = "/" if page in ("", "index.html") else "/" + page
+                return 'href=%s%s%s%s%s' % (h.group(1), prefix, target, r.group(2) or "", h.group(1))
+            return re.sub(r'\bhref=(["\'])([^"\']+)\1', sub, tag)
+
+        html = re.sub(r'<a\b[^>]*>', fix_root, html)
+    return html
 
 
 # ------------------------------------------------------------------------ head
@@ -800,6 +827,11 @@ def main():
             html = localize_text(html, w, "%s/%s" % (lang, product_path(p, lang)))
             html = absolutize(html, lang)
             html = fill_product(html, p, lang, w)
+            # The language buttons come from the template, which points at
+            # /product.html. Each one should open this same bouquet in its
+            # language — the slugs differ, so the path cannot just be reused.
+            html = re.sub(r'(<a data-lang="(en|sq|it)" href=")[^"]*(")',
+                          lambda m: m.group(1) + product_path(p, m.group(2)) + m.group(3), html)
             html = head(html, lang,
                         "%s — %s" % (p["name"][lang], w.get("seo.pd.suffix", "")),
                         "%s %s" % (p["desc"][lang], w.get("seo.pd.tail", "")),
