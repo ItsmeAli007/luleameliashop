@@ -682,17 +682,22 @@ function initShopPage() {
   buildChips();
   renderFiltered();
   document.addEventListener("pf:langchange", () => { buildChips(); renderFiltered(); });
+}
 
-  /* Grid or list, as the visitor last chose on this device; grid until
-     they choose. The class sits on <html> so the inline script in the
-     head can set it before first paint — someone who prefers the list
-     never sees the grid flash up first. */
-  const SHOP_VIEW_KEY = "pf_shop_view";   /* the inline script in shop.html's head reads it too */
+/* ---------------- grid / list switch ----------------
+   On the shop page and the homepage's featured row. One choice for the
+   whole site, remembered on this device; grid until the visitor picks.
+   The class sits on <html> so the inline script in each page's head can
+   set it before first paint — someone who prefers the list never sees
+   the grid flash up first. Grids that follow it carry .switchable. */
+function initViewToggle() {
+  const VIEW_KEY = "pf_shop_view";   /* the inline scripts in index.html and shop.html read it too */
   const viewBtns = document.querySelectorAll("[data-view]");
+  if (!viewBtns.length) return;
   function setView(view, remember) {
     document.documentElement.classList.toggle("view-list", view === "list");
     viewBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-    if (remember) { try { localStorage.setItem(SHOP_VIEW_KEY, view); } catch (e) {} }
+    if (remember) { try { localStorage.setItem(VIEW_KEY, view); } catch (e) {} }
   }
   setView(document.documentElement.classList.contains("view-list") ? "list" : "grid", false);
   viewBtns.forEach(b => b.addEventListener("click", () => setView(b.dataset.view, true)));
@@ -1289,6 +1294,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initMarquee();
   initHomeGrid();
   initShopPage();
+  initViewToggle();
   initProductDetail();
   initCheckoutPage();
   initReveal();

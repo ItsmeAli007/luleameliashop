@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="Invia Fiori in Albania — Consegna a Tirana in Giornata">
 <meta name="twitter:description" content="Invia fiori a Tirana oggi stesso. Un fioraio vero sul Bulevardi Bajram Curri compone ogni bouquet a mano e lo consegna in giornata — non una rete che passa il tuo ordine ad altri.">
 <meta name="twitter:image" content="https://luleamelia.com/assets/og-amelia.jpg">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("pf_shop_view")==="list")document.documentElement.classList.add("view-list")}catch(e){}</script>
 <!-- The hero is this page's Largest Contentful Paint element. The video is
      attached by js/main.js, so the still below it is what the visitor
      actually sees first and what LCP measures — it is the video's own
@@ -29,10 +29,10 @@
      at every width: the crop is done in CSS, not by a second download. -->
 <link rel="preload" as="image" href="/assets/hero-amelia-video-poster.jpg"
       fetchpriority="high">
-<link rel="stylesheet" href="/css/style.css?v=20261229b">
+<link rel="stylesheet" href="/css/style.css?v=20261229c">
 <!-- The liquid-glass layer sits on top of the base system and is safe
      to remove: the storefront underneath keeps working without it. -->
-<link rel="stylesheet" href="/css/liquid-glass.css?v=20261229b">
+<link rel="stylesheet" href="/css/liquid-glass.css?v=20261229c">
 <!-- Structured data for the shop. Keep the address, phone and hours here in
      step with js/config.js — search engines read this copy, customers read
      the one the page renders. -->
@@ -282,14 +282,26 @@
         </div>
         <h2 data-i18n="section.signature.title">Bouquet d’autore</h2>
       </div>
-      <a class="btn btn-outline" href="/shop.html">
-        <span data-i18n="section.signature.viewall">Vedi tutti</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
+      <div class="section-actions">
+        <div class="view-toggle" role="group">
+          <button type="button" class="view-btn" data-view="grid" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg>
+            <span data-i18n="shop.view.grid">Griglia</span>
+          </button>
+          <button type="button" class="view-btn" data-view="list" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4.5" width="5" height="5"/><path d="M12.5 7h7.5"/><rect x="4" y="14.5" width="5" height="5"/><path d="M12.5 17h7.5"/></svg>
+            <span data-i18n="shop.view.list">Elenco</span>
+          </button>
+        </div>
+        <a class="btn btn-outline" href="/shop.html">
+          <span data-i18n="section.signature.viewall">Vedi tutti</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
     </div>
   </div>
   <div class="container">
-    <div class="grid-products" id="featuredGrid"><!--build:start-->
+    <div class="grid-products switchable" id="featuredGrid"><!--build:start-->
   <article class="p-card" data-reveal>
     <a href="/it/fiori/rose-rosse/" class="p-media">
       <span class="p-tag">Più venduto</span>
@@ -714,12 +726,12 @@ Domenica chiuso</p>
   </div>
 </aside>
 
-<script src="/js/config.js?v=20261229b" defer></script>
-<script src="/js/products.js?v=20261229b" defer></script>
-<script src="/js/i18n.js?v=20261229b" defer></script>
-<script src="/js/cart.js?v=20261229b" defer></script>
-<script src="/js/main.js?v=20261229b" defer></script>
-<script src="/js/bouquet-builder.js?v=20261229b" defer></script>
-<script src="/js/liquid-glass.js?v=20261229b" defer></script>
+<script src="/js/config.js?v=20261229c" defer></script>
+<script src="/js/products.js?v=20261229c" defer></script>
+<script src="/js/i18n.js?v=20261229c" defer></script>
+<script src="/js/cart.js?v=20261229c" defer></script>
+<script src="/js/main.js?v=20261229c" defer></script>
+<script src="/js/bouquet-builder.js?v=20261229c" defer></script>
+<script src="/js/liquid-glass.js?v=20261229c" defer></script>
 </body>
 </html>
