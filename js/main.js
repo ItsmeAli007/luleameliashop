@@ -435,6 +435,29 @@ function initHero() {
 }
 
 /* ---------------- product cards ---------------- */
+/* What a card quotes: the price, or for a bouquet sold in sizes at
+   different prices, "from" the smallest. */
+function cardPriceHTML(p, lang) {
+  return hasPriceChoice(p)
+    ? `${t("price.from", lang)} ${formatLek(priceRange(p).min)}`
+    : formatLek(p.price);
+}
+
+/* The card's round button. Most add straight to the cart, in the option
+   the photograph shows; a bouquet sold in sizes at different prices sends
+   the visitor to its page to choose one, rather than guessing a size. */
+function cardAddHTML(p, lang, href) {
+  if (hasPriceChoice(p)) {
+    return `<a class="add-btn" href="${href}" aria-label="${t("pd.size", lang)}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>`;
+  }
+  const v = defaultVariant(p);
+  return `<button class="add-btn" data-add="${p.id}"${v ? ` data-variant="${v.id}"` : ""} aria-label="Add to cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </button>`;
+}
+
 function productCardHTML(p, lang) {
   const tag = p.tag ? `<span class="p-tag">${p.tag[lang]}</span>` : "";
   const href = productPath(p, lang);
@@ -449,10 +472,8 @@ function productCardHTML(p, lang) {
       <h3 class="p-name"><a href="${href}">${p.name[lang]}</a></h3>
       <p class="p-desc">${p.desc[lang]}</p>
       <div class="p-foot">
-        <span class="p-price">${formatLek(p.price)}</span>
-        <button class="add-btn" data-add="${p.id}"${p.variants ? ` data-variant="${p.variants[0].id}"` : ""} aria-label="Add to cart">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
+        <span class="p-price">${cardPriceHTML(p, lang)}</span>
+        ${cardAddHTML(p, lang, href)}
       </div>
     </div>
   </article>`;
@@ -552,28 +573,37 @@ function productSchema(p, lang) {
     "url": productUrl(p, lang),
     "category": t("footer.shop." + p.cat, lang),
     "brand": { "@type": "Brand", "name": "Amelia Flowers" },
-    "offers": {
-      "@type": "Offer",
-      "url": productUrl(p, lang),
-      "priceCurrency": "ALL",
-      "price": p.price,
-      "availability": "https://schema.org/InStock",
-      "itemCondition": "https://schema.org/NewCondition",
-      "seller": { "@id": SHOP_ID },
-      "areaServed": { "@type": "City", "name": "Tirana" },
-      "shippingDetails": {
-        "@type": "OfferShippingDetails",
-        "shippingRate": { "@type": "MonetaryAmount", "value": deliveryFee(), "currency": "ALL" },
-        "shippingDestination": {
-          "@type": "DefinedRegion",
-          "addressCountry": "AL",
-          "addressRegion": "Tirana"
-        },
-        "deliveryTime": {
-          "@type": "ShippingDeliveryTime",
-          "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" },
-          "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }
-        }
+    "offers": hasPriceChoice(p)
+      ? p.variants.map(v => productOffer(p, lang, v.price, `${p.name[lang]} (${v.name[lang]})`))
+      : productOffer(p, lang, p.price)
+  };
+}
+
+/* One price of a product, with how and where it is delivered. A bouquet
+   sold in sizes gets one of these per size. */
+function productOffer(p, lang, price, name) {
+  return {
+    "@type": "Offer",
+    ...(name ? { "name": name } : {}),
+    "url": productUrl(p, lang),
+    "priceCurrency": "ALL",
+    "price": price,
+    "availability": "https://schema.org/InStock",
+    "itemCondition": "https://schema.org/NewCondition",
+    "seller": { "@id": SHOP_ID },
+    "areaServed": { "@type": "City", "name": "Tirana" },
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": { "@type": "MonetaryAmount", "value": deliveryFee(), "currency": "ALL" },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": "AL",
+        "addressRegion": "Tirana"
+      },
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 0, "unitCode": "DAY" },
+        "transitTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" }
       }
     }
   };
@@ -662,7 +692,7 @@ function initProductDetail() {
   let qty = 1;
   /* Which colour the page is showing. One product, one page, one photograph
      at a time — the strip under the image swaps it. */
-  let variant = p.variants ? p.variants[0].id : null;
+  let variant = p.variants ? defaultVariant(p).id : null;
 
   /* Every bouquet now has a real URL. /product.html?id= is kept alive only
      because those links are already sitting in WhatsApp threads and in
@@ -705,7 +735,7 @@ function initProductDetail() {
       el.textContent = t("footer.shop." + p.cat, lang);
     });
     root.querySelector("[data-pd-name]").textContent = p.name[lang];
-    root.querySelector("[data-pd-price]").textContent = formatLek(p.price);
+    root.querySelector("[data-pd-price]").textContent = formatLek(linePrice(p, { variant }));
     root.querySelector("[data-pd-desc]").textContent = p.desc[lang];
     /* Only a few products carry a note, so the paragraph stays hidden rather
        than sitting empty under the description. */
@@ -714,6 +744,14 @@ function initProductDetail() {
       const note = p.note && p.note[lang];
       pdNote.textContent = note || "";
       pdNote.hidden = !note;
+    }
+    /* The line under the photograph — only bouquets whose flowers change
+       with the season carry one. */
+    const pdCaption = root.querySelector("[data-pd-caption]");
+    if (pdCaption) {
+      const caption = p.caption && p.caption[lang];
+      pdCaption.textContent = caption || "";
+      pdCaption.hidden = !caption;
     }
     root.querySelector("[data-pd-qty]").textContent = qty;
     const pdAdd = root.querySelector("[data-pd-add]");
@@ -729,14 +767,21 @@ function initProductDetail() {
     if (!variantWrap) return;
     if (!p.variants || p.variants.length < 2) { variantWrap.hidden = true; return; }
     variantWrap.hidden = false;
+    /* Colours are photographs; sizes are a row of letters. */
+    const label = t(p.pick === "size" ? "pd.size" : "pd.colour", lang);
     variantWrap.innerHTML = `
-      <span class="pd-swatch-label">${t("pd.colour", lang)}</span>
-      <div class="pd-swatches" role="group" aria-label="${t("pd.colour", lang)}">
-        ${p.variants.map(v => `
+      <span class="pd-swatch-label">${label}</span>
+      <div class="pd-swatches" role="group" aria-label="${label}">
+        ${p.variants.map(v => v.img ? `
         <button type="button" class="pd-swatch${v.id === variant ? " is-on" : ""}"
                 data-variant-pick="${v.id}" aria-pressed="${v.id === variant}"
                 title="${v.name[lang]}">
           ${pictureHTML(v.img, `alt="${v.name[lang]}" loading="lazy"`)}
+          <span>${v.name[lang]}</span>
+        </button>` : `
+        <button type="button" class="pd-swatch pd-swatch--text${v.id === variant ? " is-on" : ""}"
+                data-variant-pick="${v.id}" aria-pressed="${v.id === variant}"
+                title="${(v.full || v.name)[lang]}" aria-label="${(v.full || v.name)[lang]}">
           <span>${v.name[lang]}</span>
         </button>`).join("")}
       </div>`;
