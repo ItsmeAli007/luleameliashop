@@ -38,7 +38,7 @@ const PRODUCTS = [
     img: "assets/photo-rose-box.jpg",
     cat: "gifts",
     price: 4500,
-    name: { en: "Roses in a Keepsake Box", sq: "Trëndafila në Kuti Kujtimi", it: "Rose in Scatola Regalo" },
+    name: { en: "Rose Arrangement", sq: "Kompozim me Trëndafila", it: "Composizione di Rose" },
     desc: {
       en: "Roses set one by one into our signature keepsake box — a gift that arrives ready to display.",
       sq: "Trëndafila të renditur një nga një me dorë në kutinë tonë të firmosur — një dhuratë gati për t'u ekspozuar.",
