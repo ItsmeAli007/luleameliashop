@@ -23,6 +23,7 @@ product.html    Product detail (reads ?id= from the URL)
 checkout.html   Delivery details + cash-on-delivery order, confirmation screen
 css/style.css   Design tokens and all component styles
 css/liquid-glass.css  Visual layer — Amelia palette, glass surfaces, hero, motion
+js/closure.js   New Year closure screen — covers the site on its dates, idle otherwise
 js/config.js    Shop settings — WhatsApp number lives here
 js/products.js  Product catalogue and price formatting
 js/i18n.js      EN/SQ/IT dictionary, language switcher (defaults to Albanian)
@@ -32,6 +33,14 @@ js/liquid-glass.js    Scroll progress, hero parallax, card tilt — motion only
 assets/         Photography and logos, at the sizes the pages serve
 _original-photos/     PNG masters — gitignored, see the readme inside
 ```
+
+### The New Year closure screen
+
+`js/closure.js` covers every page from 31 December 2026 to 3 January 2027
+(Tirana time) and switches itself on and off. Add `?closure=preview` to any
+address to see it outside those dates. The dates and the wording in all three
+languages are at the top of the file; change its `?v=` in the page heads when
+you edit it, then run `python3 tools/build-i18n.py`.
 
 ### The liquid-glass layer
 
